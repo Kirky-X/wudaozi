@@ -84,9 +84,12 @@ def main():
     p.add_argument("--gpt-available", action="store_true",
                    help="set only if the current host exposes its native GPT image tool")
     args = p.parse_args()
-    needs_boogu = args.provider in ("auto", "boogu") or args.goal == "local" or args.local_only
-    result = select(args.operation, args.provider, args.goal, args.local_only, args.require,
-                    doctor.check_keys(), doctor.check_boogu() if needs_boogu else {}, args.gpt_available)
+    local_only = args.local_only or args.goal == "local"
+    needs_boogu = args.provider in ("auto", "boogu")
+    needs_cloud_keys = not local_only and args.provider in ("auto", "agnes", "kolors")
+    result = select(args.operation, args.provider, args.goal, local_only, args.require,
+                    doctor.check_keys() if needs_cloud_keys else {},
+                    doctor.check_boogu() if needs_boogu else {}, args.gpt_available)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 1 if result["stage"] == "blocked" else 0
 

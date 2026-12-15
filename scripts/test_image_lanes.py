@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import image_route
 from image_prompt import render
 from image_route import select
 
@@ -68,3 +69,14 @@ def test_required_capability_not_silently_removed():
     assert route(provider="gpt", gpt=True, goal="repeatable")["stage"] == "blocked"
     assert route(provider="boogu", models=ready("Boogu-Image-0.1-Base"),
                  requirements=("transparent",))["stage"] == "blocked"
+
+def test_conflicting_local_and_cloud_provider_exits_without_probes(monkeypatch, capsys):
+    def unexpected_check():
+        pytest.fail("blocked routing should not check credentials or local models")
+
+    monkeypatch.setattr(image_route.doctor, "check_boogu", unexpected_check)
+    monkeypatch.setattr(image_route.doctor, "check_keys", unexpected_check)
+    monkeypatch.setattr(sys, "argv", ["image_route.py", "t2i", "--provider", "agnes", "--local-only"])
+
+    assert image_route.main() == 1
+    assert json.loads(capsys.readouterr().out)["reason"] == "local_only"

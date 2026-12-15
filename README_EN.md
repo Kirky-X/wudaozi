@@ -106,6 +106,8 @@ python3 -m pytest tests/ -q
 # → 114 passed, 2 subtests passed
 ```
 
+Python 3.10 or newer is required; the optional chroma test needs a working Pillow imaging backend for the same interpreter.
+
 CI runs the same suite on a 3-version Python matrix (3.10/3.11/3.12) on every push/PR, see [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ## 📁 Directory Structure

@@ -343,15 +343,17 @@ class TestMask:
 
 
 class TestRemoveChroma:
-    def test_magenta_removed_with_pillow(self):
-        PIL = pytest.importorskip("PIL")
-        from PIL import Image
+    def test_magenta_removed_with_pillow(self, tmp_path):
+        try:
+            from PIL import Image
+        except ImportError:
+            pytest.skip("Pillow imaging backend unavailable for this Python")
         import io as _io
         img = Image.new("RGBA", (4, 4), (255, 0, 255, 255))
         img.putpixel((0, 0), (10, 20, 30, 255))  # 一个非洋红主体像素
         buf = _io.BytesIO()
         img.save(buf, "PNG")
-        p = Path("dummy.png")
+        p = tmp_path / "chroma.png"
         p.write_bytes(buf.getvalue())
         try:
             agnes.remove_chroma(p, "magenta")

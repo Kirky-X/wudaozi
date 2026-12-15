@@ -106,6 +106,8 @@ python3 -m pytest tests/ -q
 # → 114 passed, 2 subtests passed
 ```
 
+最低 Python 版本为 3.10；可选抠图测试需要同一 Python 环境内可用的 Pillow 图像后端。
+
 CI 在 push/PR 时跑 3 个 Python 版本（3.10/3.11/3.12）矩阵的同一套测试，见 [.github/workflows/ci.yml](.github/workflows/ci.yml)。
 
 ## 📁 目录结构
