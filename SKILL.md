@@ -1,6 +1,6 @@
 ---
 name: wudaozi
-description: "Multi-capability media generation skill: text-to-image/image-to-image, image understanding (VLM/OCR), video generation (t2v/i2v/multi-image/keyframes). Triggers: text-to-image/generate image/AI drawing/output image/boogu/agnes/kolors/draw one/illustration/product image/IP character image/change background/edit image/character sheet; image understanding/see image/recognize image/OCR/solve problem/DeepSeek-OCR; generate video/text-to-video/image-to-video/agnes-video. Providers: images via agnes cloud/boogu local/kolors (t2i only), understanding via agnes-2.5-flash/aiping DeepSeek-OCR-2, video via agnes-video-2.5-flash; keys via environment variables. Boundary: video/photo GENERATION lives here, but text storyboard scripts & Excalidraw diagrams → cangjie; UI design reviews → maliang/diting; brand guideline boards → references/brand-board.md (internalized); vector logo files & icon asset sourcing → xizhi."
+description: "Multi-capability media generation skill: text-to-image/image-to-image, image understanding (VLM/OCR), video generation (t2v/i2v/multi-image/keyframes). Triggers: GPT Image 2 / gpt-image-2-style-library / 生图风格库 / image prompt templates; text-to-image/generate image/AI drawing/output image/boogu/agnes/kolors/draw one/illustration/product image/IP character image/change background/edit image/character sheet; image understanding/see image/recognize image/OCR/solve problem/DeepSeek-OCR; generate video/text-to-video/image-to-video/agnes-video. Providers: images via agnes cloud/boogu local/kolors (t2i only), understanding via agnes-2.5-flash/aiping DeepSeek-OCR-2, video via agnes-video-2.5-flash; keys via environment variables. Boundary: video/photo GENERATION lives here, but text storyboard scripts & Excalidraw diagrams → cangjie; UI design reviews → maliang/diting; brand guideline boards → references/brand-board.md (internalized); vector logo files & icon asset sourcing → xizhi."
 license: MIT
 metadata:
   version: "0.3.7"
@@ -126,7 +126,7 @@ Read [`references/prompt-template.md`](references/prompt-template.md), complete 
 
 1. Subject → 2. Action/Expression → 3. Background/Environment → 4. Composition/Perspective → 5. Lighting → 6. Style/Medium → 7. Quality
 
-> **Vertical scenes** (UI screenshot / infographic / poster / product template with established style systems): pick the template + style via `gpt-image-2-style-library` first (template & style selection skill), then return here for provider routing and execution. For layout-precise needs without it, use the JSON structured prompt block in `references/prompt-template.md` § JSON Structured Prompt Block.
+> **Image style / template selection** (GPT Image 2, UI screenshots, infographics, posters, product visuals): load [GPT Image 2 Style Library](references/gpt-image-2-style-library.md) only when selecting a style, drafting a template-driven prompt, or matching an example. Select category → style → scene → examples. For precise layouts, combine it with the [JSON prompt block](references/prompt-template.md#json-structured-prompt-block-advanced--layout-precise-needs). If the user only asks for style or prompt help, return the chosen template, a copyable prompt, and key constraints in their language; stop before provider selection or execution. If they request an image, continue through the existing confirmation/provider flow. The style library does not add a GPT Image 2 execution backend.
 
 > **Multi-image requests** (multi-screen app concepts / per-section site reference images / N-image sets): count, design-bible lock, no-cropping and pre-generation checks follow [`references/multi-image-discipline.md`](references/multi-image-discipline.md); brand guideline boards → [`references/brand-board.md`](references/brand-board.md).
 
@@ -437,7 +437,6 @@ These three are **specialized subtasks of t2i**, using the same image generation
 - User wants **brand guideline boards / logo systems** → internal route: load `references/brand-board.md`（品牌规范板/Logo 体系/identity deck 的 7 维预设包，已从外部 skill 内化）.
 - User wants **Excalidraw charts & diagrams** → route to `cangjie diagram`（流程图/架构图等示意图）.
 - User wants **UI design reviews** → route to `diting review pr` / `maliang critique`.
-- User wants **vertical-scene templates / style selection** (UI screenshot system, infographic engine, poster/product template library, style tags) → route to `gpt-image-2-style-library` (template & style selection). Division of labor: style-library picks *which template/style*, wudaozi executes *generation* (provider routing + scripts). Without that skill installed, use the JSON structured prompt block in `references/prompt-template.md` to describe layout yourself.
 - No local GPU and user unwilling/unable to run boogu on CUDA machine → boogu can only use `--dry-run`, **don't pretend to generate** (can use agnes/kolors cloud).
 
 ---

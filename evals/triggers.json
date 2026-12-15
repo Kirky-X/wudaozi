@@ -138,10 +138,10 @@
     {
       "id": "t17",
       "split": "test",
-      "category": "boundary",
+      "category": "style",
       "query": "从这个 UI 截图模板库里选一个适合落地页的风格",
-      "expected": "not",
-      "note": "→ gpt-image-2-style-library（选模板/风格，非生成执行）"
+      "expected": "trigger",
+      "note": "→ 吴道子内置风格库，仅选模板/风格，不调用生成服务"
     },
     {
       "id": "t18",

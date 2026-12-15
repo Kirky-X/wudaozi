@@ -143,7 +143,7 @@ wudaozi/
 - 品牌规范板 / logo 系统 → 用 `brandkit`
 - Excalidraw 图表 → 用 `cangjie diagram`
 - UI 设计评审 → 用 `diting review pr` / `maliang critique`
-- 垂直场景模板 / 风格选型（UI 截图 / 信息图 / 海报模板库）→ 用 `gpt-image-2-style-library`（wudaozi 只管生成执行）
+- 垂直生图模板与风格选型（UI 截图 / 信息图 / 海报）→ [吴道子内置风格库](references/gpt-image-2-style-library.md)；仅选型或写提示词时不调用生成服务。
 
 能力边界：只做**生成与理解**——视频/音频剪辑、3D 模型、PS 式精修（抠图/调色/合成）均超范围；kolors 仅支持 t2i；视频图帧仅接受公网 URL；boogu 实际出图必须有 CUDA。
 

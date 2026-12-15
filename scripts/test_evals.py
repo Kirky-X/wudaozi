@@ -56,3 +56,18 @@ class TestContract:
     def test_positive_samples_cover_all_capabilities(self, data):
         cats = {q["category"] for q in data["queries"] if q["expected"] == "trigger"}
         assert {"t2i", "ti2i", "vision", "video"} <= cats, "四大能力都要有正向样本"
+
+
+def test_style_only_routes_inside_skill_without_generation(data):
+    entry = next(q for q in data["queries"] if q["id"] == "t17")
+    assert (entry["category"], entry["expected"]) == ("style", "trigger")
+    root = EVALS.parent.parent
+    skill = (root / "SKILL.md").read_text(encoding="utf-8")
+    ref = root / "references" / "gpt-image-2-style-library.md"
+    assert str(ref.relative_to(root)) in skill
+    assert "stop before provider selection or execution" in skill
+    index = ref.read_text(encoding="utf-8")
+    ids = [line for line in index.splitlines() if line.startswith("- ID: ")]
+    assert len(ids) >= 20 and len(ids) == len(set(ids))
+    assert "ui-screenshot-system" in index
+    assert (root / "LICENSES" / "awesome-gpt-image-2-MIT.txt").is_file()

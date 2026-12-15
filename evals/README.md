@@ -1,6 +1,6 @@
 # Trigger Evals — 触发回归评估集
 
-> wudaozi 的触发面（4 能力 × 3 图像提供方 + OCR/视频 + 5 条反向路由）比官方示例技能复杂，最需要**行为级**触发回归。本目录是查询集与期望标签；协议结构吸收自 anthropics/skills 的 skill-creator（Description Optimization 一节），执行方式适配本仓：**判定由 agent 会话完成**（触发判定本质是 LLM 行为，不进 pytest——pytest 只钉数据契约，见 `scripts/test_evals.py`）。
+> wudaozi 的触发面（4 能力 × 3 图像提供方 + OCR/视频 + 生图风格选型 + 反向路由）比官方示例技能复杂，最需要**行为级**触发回归。本目录是查询集与期望标签；协议结构吸收自 anthropics/skills 的 skill-creator（Description Optimization 一节），执行方式适配本仓：**判定由 agent 会话完成**（触发判定本质是 LLM 行为，不进 pytest——pytest 只钉数据契约，见 `scripts/test_evals.py`）。
 
 ## 数据集
 
@@ -8,7 +8,7 @@
 
 - `train`（12 条）：调 description/触发词时的对照集——改动后在这 12 条上先自测。
 - `test`（8 条）：**择优判据**——候选 description 在 train 上表现相当时，用 test 分高者。
-- `category=boundary` 的均为"不应触发"（反向路由），覆盖 brandkit / cangjie / diting·maliang / style-library / 能力边界外。
+- `category=boundary` 的均为"不应触发"（反向路由），覆盖 brandkit / cangjie / diting·maliang / 能力边界外。单独的生图模板或提示词选型是正向 `style`，但不执行生成。
 
 ## 协议（改触发词必跑）
 

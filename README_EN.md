@@ -143,7 +143,7 @@ From the [SKILL.md](SKILL.md) trigger description — do **NOT** trigger this sk
 - Brand guideline boards / logo systems → use `brandkit`
 - Excalidraw charts → use `cangjie diagram`
 - UI design reviews → use `diting review pr` / `maliang critique`
-- Vertical-scene templates / style selection (UI screenshot / infographic / poster libraries) → use `gpt-image-2-style-library` (wudaozi executes generation only)
+- Vertical image templates and style selection (UI screenshots, infographics, posters) → [built-in style library](references/gpt-image-2-style-library.md); style or prompt-only requests do not invoke a generation service.
 
 Capability boundary: generation and understanding only — video/audio editing, 3D models, PS-style retouching (cutout/color grading/compositing) are out of scope; kolors supports t2i only; video reference frames accept public URLs only; boogu rendering requires CUDA.
 
