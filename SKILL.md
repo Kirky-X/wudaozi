@@ -11,14 +11,14 @@ metadata:
 
 # wudaozi — Multi-capability Media Generation Skill
 
-Transforms users' vague media requirements into executable commands: **Select capability → Select provider → Structured prompt → Run script**.
+For images, **separate creative work from execution**: identify intent → write a provider-neutral brief and prompts → stop if only prompts/styles were requested → select a capable backend only for an explicit image request → run the selected driver after its applicable checks. [Two image lanes](references/image-workflow.md) documents the prompt and route scripts.
 
 ## Capability × Provider Matrix
 
 | Capability | Trigger Keywords | Provider (script) | Key Environment Variables |
 |------------|------------------|-------------------|---------------------------|
-| Text-to-image t2i | draw/generate/AI drawing/output image | **agnes** cloud · **boogu** local · **kolors** cloud (aiping) | `AGNES_API_KEY` / — / `AIPING_API_KEY` |
-| Image-to-image ti2i | edit image/change background/add elements/edit this | **agnes** cloud · **boogu** local (⚠️ kolors **does not support** ti2i) | `AGNES_API_KEY` / — |
+| Text-to-image t2i | draw/generate/AI drawing/output image | **GPT image tool** if host exposes it · **agnes** cloud · **boogu** local · **kolors** cloud (aiping) | `AGNES_API_KEY` / — / `AIPING_API_KEY` |
+| Image-to-image ti2i | edit image/change background/add elements/edit this | **GPT image tool** if host exposes it · **agnes** cloud · **boogu** local (⚠️ kolors **does not support** ti2i) | `AGNES_API_KEY` / — |
 | Image understanding | see image/recognize image/what's in this image/solve problem/OCR | **agnes** (agnes-2.5-flash) · **aiping** (DeepSeek-OCR-2) | `AGNES_API_KEY` / `AIPING_API_KEY` |
 | Video generation | generate video/text-to-video/image-to-video/multi-image/keyframes | **agnes** (agnes-video-2.5-flash: t2vid/ti2vid/multi/keyframes async polling) | `AGNES_API_KEY` |
 
@@ -26,7 +26,9 @@ Transforms users' vague media requirements into executable commands: **Select ca
 
 ---
 
-## Provider Selection (Three image generation providers)
+## Image Provider Selection (execution only)
+
+Use the [execution router](references/image-workflow.md) after the brief. Hosted GPT is a separate tool route, not a shell driver. The table below compares the three existing shell drivers.
 
 | Dimension | agnes cloud | kolors cloud (aiping) | boogu local |
 |-----------|-------------|----------------------|-------------|
@@ -40,7 +42,7 @@ Transforms users' vague media requirements into executable commands: **Select ca
 | Failure handling | Explicit errors, no fallback | Explicit errors, no fallback | Explicit errors, no fallback |
 | Best for | No GPU / quick generation | No GPU / alternative when agnes is rate-limited | Has GPU / privacy-sensitive / batch tuning |
 
-**Default routing**: `AGNES_API_KEY` set → image generation via agnes, understanding via agnes, video via agnes; not set → ask user "configure key or use boogu locally". kolors serves as t2i alternative when agnes is rate-limited/unavailable, requires separate `AIPING_API_KEY` configuration.
+**Default routing**: for images, honor the explicit backend and hard requirements; choose among ready route candidates only when no backend was specified. Local-only never falls back to a cloud route. Vision and video keep their existing agnes/Aiping routing. Driver failure never triggers another charge or another provider automatically.
 
 **Cost ordering** (verified 2026-10-02): agnes-ai.com / aiping.cn 定价页未公开可核实单价（403 / JS 渲染无数据）——按量计费，以 provider 账单为准，**不编造单价**。可靠排序仅一条：boogu 本地（只花算力）< 任一云端（每张图/每段视频都计费）。云端两家相对价格未核实，换 provider 的理由是**可用性/能力面**（如限流、ti2i 支持），不是猜测的价格差。
 
@@ -71,11 +73,17 @@ flowchart TD
     Cap -- "draw/output image/edit image" --> IMG["Image generation capability"]
     Cap -- "see image/recognize image/solve problem" --> VIS["Image understanding"]
     Cap -- "generate video" --> VID["Video generation"]
-    IMG --> M{"Has reference image?"}
+    IMG --> Brief["Write provider-neutral prompt"]
+    Brief --> Intent{"Explicitly wants an image?"}
+    Intent -- "No, prompt or style only" --> PromptOut["Return text; stop"]
+    Intent -- "Yes" --> M{"Editing an input image?"}
     M -- "Yes (edit/change/modify)" --> TI2I["ti2i image-to-image<br/>⚠️ kolors not supported"]
     M -- "No" --> T2I["t2i text-to-image"]
-    TI2I --> ProvImg{"Provider?<br/>agnes / boogu"}
-    T2I --> ProvImg2{"Provider?<br/>agnes / kolors / boogu"}
+    TI2I --> ProvImg{"Ready execution provider?<br/>GPT tool / agnes / boogu"}
+    T2I --> ProvImg2{"Ready execution provider?<br/>GPT tool / agnes / kolors / boogu"}
+    ProvImg -- GPT --> G4["Hosted image tool"]
+    ProvImg2 -- GPT --> G4
+    G4 --> Out
     ProvImg -- agnes --> A4["agnes.py"]
     ProvImg -- boogu --> B1["Step 1 routing → Step 3 matrix → boogu.py"]
     ProvImg2 -- agnes --> A4
@@ -120,13 +128,13 @@ Determined in order by **reference image → speed → VRAM**: has reference ima
 
 ## Step 2 — Construct Structured Prompt
 
-### Image generation (shared by agnes/boogu/kolors)
+### Image prompting (provider-neutral, including GPT and Boogu)
 
 Read [`references/prompt-template.md`](references/prompt-template.md), complete users' vague requirements by **7 dimensions**:
 
 1. Subject → 2. Action/Expression → 3. Background/Environment → 4. Composition/Perspective → 5. Lighting → 6. Style/Medium → 7. Quality
 
-> **Image style / template selection** (GPT Image 2, UI screenshots, infographics, posters, product visuals): load [GPT Image 2 Style Library](references/gpt-image-2-style-library.md) only when selecting a style, drafting a template-driven prompt, or matching an example. Select category → style → scene → examples. For precise layouts, combine it with the [JSON prompt block](references/prompt-template.md#json-structured-prompt-block-advanced--layout-precise-needs). If the user only asks for style or prompt help, return the chosen template, a copyable prompt, and key constraints in their language; stop before provider selection or execution. If they request an image, continue through the existing confirmation/provider flow. The style library does not add a GPT Image 2 execution backend.
+> **Image style / template selection** (GPT Image 2, UI screenshots, infographics, posters, product visuals): load [GPT Image 2 Style Library](references/gpt-image-2-style-library.md) only when selecting a style, drafting a template-driven prompt, or matching an example. Select category → style → scene → examples. For precise layouts, combine it with the [JSON prompt block](references/prompt-template.md#json-structured-prompt-block-advanced--layout-precise-needs). If the user only asks for style or prompt help, return the chosen template, a copyable prompt, and key constraints in their language; stop before provider selection or execution. If they request an image, continue through the existing confirmation/provider flow. A style name never selects a backend. GPT execution uses the host image tool only when the host actually exposes it; do not claim a specific model ID if it is not reported.
 
 > **Multi-image requests** (multi-screen app concepts / per-section site reference images / N-image sets): count, design-bible lock, no-cropping and pre-generation checks follow [`references/multi-image-discipline.md`](references/multi-image-discipline.md); brand guideline boards → [`references/brand-board.md`](references/brand-board.md).
 
@@ -144,7 +152,7 @@ When users' requirements have **missing key dimensions** (subject unclear / styl
 
 #### Explicit confirmation (mandatory)
 
-After all 7 dimensions are complete, **explicitly list the final result** to user (which dimensions used defaults, which dimensions are user's original intent/clarification answers), get confirmation, then assemble into `--instruction`.
+For actual image execution, after all 7 dimensions are complete, **explicitly list the final result** to user (which dimensions used defaults, which dimensions are user's original intent/clarification answers), get confirmation, then assemble into `--instruction`.
 
 > 🔴 **CHECKPOINT · 🛑 STOP**: List complete 7 dimensions → wait for user confirmation ("OK" / "change dimension X") → then proceed to Step 3/4. **Skipping confirmation to directly construct command is prohibited.**
 

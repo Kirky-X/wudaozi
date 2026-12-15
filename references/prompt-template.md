@@ -1,6 +1,6 @@
 # Structured Prompt Template
 
-> Users' image generation requirements are usually incomplete ("draw a cat"). This template breaks down vague requirements into **7 dimensions**, completes each dimension one by one, then assembles the Boogu `--instruction`. Boogu-Image has good support for Chinese, which is the primary language; English is used only when specific style terms are more precise.
+> Users' image generation requirements are usually incomplete ("draw a cat"). This template breaks down vague requirements into **7 dimensions**, completes each dimension one by one, then assembles a provider-neutral prompt. Keep the user's language and any exact visible text. Only the execution stage may translate or adapt a copy for a selected backend; never silently change the creative brief.
 
 ## Core Formula
 
